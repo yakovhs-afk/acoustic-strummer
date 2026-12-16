@@ -41,7 +41,7 @@ xattr -dr com.apple.quarantine ~/Library/Audio/Plug-Ins/VST3/"Acoustic Strummer.
 
 ## בנייה אוטומטית
 כל push ל-GitHub מריץ את `.github/workflows/build.yml`, שבונה את הפלגין לווינדוס, למק וללינוקס.
-דחיפת תגית בצורה `v0.1.0` יוצרת גרסה חדשה בדף ה-Releases עם שלושת הקבצים.
+כל בנייה מוצלחת מעדכנת את הגרסה בדף ה-Releases לפי מספר הגרסה שב-CMakeLists.txt. כדי לפתוח גרסה חדשה, מעלים את המספר שם.
 
 ## הוספת דפוס משלך
 ב-`Source/Patterns.h`, שורה לכל דפוס, טוקן לכל שש-עשרית:
