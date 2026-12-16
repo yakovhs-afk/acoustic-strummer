@@ -36,15 +36,15 @@ jobs:
         run: cmake -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_OSX_ARCHITECTURES="arm64;x86_64" -DCMAKE_OSX_DEPLOYMENT_TARGET=11.0
 
       - name: Build VST3 and AU
-        run: cmake --build build --config Release --target AcousticStrummer_VST3 AcousticStrummer_AU -j 4
+        run: cmake --build build --config Release --target AcousticStrummer_VST3 AcousticStrummerAU_AU -j 4
 
       - name: Sign (ad-hoc) and zip
         run: |
-          cd build/AcousticStrummer_artefacts/Release
-          codesign --force --deep -s - "VST3/Acoustic Strummer.vst3"
-          codesign --force --deep -s - "AU/Acoustic Strummer.component"
+          cd build
+          codesign --force --deep -s - "AcousticStrummer_artefacts/Release/VST3/Acoustic Strummer.vst3"
+          codesign --force --deep -s - "AcousticStrummerAU_artefacts/Release/AU/Acoustic Strummer.component"
           mkdir -p pkg
-          cp -R "VST3/Acoustic Strummer.vst3" "AU/Acoustic Strummer.component" pkg/
+          cp -R "AcousticStrummer_artefacts/Release/VST3/Acoustic Strummer.vst3" "AcousticStrummerAU_artefacts/Release/AU/Acoustic Strummer.component" pkg/
           ditto -c -k --keepParent pkg "$GITHUB_WORKSPACE/AcousticStrummer-Mac-VST3-AU.zip"
 
       - uses: actions/upload-artifact@v4

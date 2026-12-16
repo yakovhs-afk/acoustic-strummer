@@ -1,7 +1,11 @@
 #include "PluginProcessor.h"
 
 AcousticStrummerProcessor::AcousticStrummerProcessor()
+   #if JucePlugin_IsMidiEffect
     : AudioProcessor (BusesProperties()),
+   #else
+    : AudioProcessor (BusesProperties().withOutput ("Output", juce::AudioChannelSet::stereo(), true)),
+   #endif
       params (*this, nullptr, "PARAMS", createLayout())
 {
 }

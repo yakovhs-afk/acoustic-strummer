@@ -35,9 +35,18 @@
 ```
 xattr -dr com.apple.quarantine ~/Library/Audio/Plug-Ins/VST3/"Acoustic Strummer.vst3" ~/Library/Audio/Plug-Ins/Components/"Acoustic Strummer.component"
 ```
-ב-Logic הפלגין מופיע תחת MIDI FX.
+ב-Logic הפלגין מופיע תחת MIDI FX. בשאר התוכנות הוא נטען ככלי (Instrument) שמוציא MIDI.
 
 **Linux:** מחלצים את `AcousticStrummer-Linux-VST3.zip` ומעתיקים את `Acoustic Strummer.vst3` ל-`~/.vst3/`
+
+## חיבור ב-Cubase
+1. טוענים את הגיטרה הווירטואלית (הסמפלר) על Instrument Track רגיל.
+2. מוסיפים Instrument Track נוסף ובוחרים בו את **Acoustic Strummer** (נמצא תחת Instrument / Generator). הוא לא משמיע צליל בעצמו.
+3. בטראק של הגיטרה, ב-Inspector, משנים את **MIDI Input** ל-`Acoustic Strummer - MIDI Out` (בחלק מהגרסאות: `Event Output`).
+4. מדליקים בטראק של הגיטרה את כפתור **Monitor**.
+5. בוחרים (Record Enable) את הטראק של Acoustic Strummer ומנגנים אקורדים במקלדת.
+
+כדי להקליט את הפריטה עצמה כתווים, מקליטים בטראק של הגיטרה. כדי להקליט רק את האקורדים ולשנות דפוס אחר כך, מקליטים בטראק של Acoustic Strummer.
 
 ## בנייה אוטומטית
 כל push ל-GitHub מריץ את `.github/workflows/build.yml`, שבונה את הפלגין לווינדוס, למק וללינוקס.
