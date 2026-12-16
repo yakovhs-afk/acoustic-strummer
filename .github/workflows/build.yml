@@ -2,6 +2,8 @@ name: Build plugin
 
 on:
   push:
+    branches: [main]
+    tags: ['v*']
   pull_request:
   workflow_dispatch:
 
@@ -17,8 +19,82 @@ jobs:
       - name: Build VST3
         run: cmake --build build --config Release --target AcousticStrummer_VST3
 
-      - name: Upload VST3
-        uses: actions/upload-artifact@v4
+      - name: Zip
+        shell: pwsh
+        run: Compress-Archive -Path "build/AcousticStrummer_artefacts/Release/VST3/Acoustic Strummer.vst3" -DestinationPath AcousticStrummer-Windows-VST3.zip
+
+      - uses: actions/upload-artifact@v4
         with:
           name: AcousticStrummer-Windows-VST3
-          path: build/AcousticStrummer_artefacts/Release/VST3/
+          path: AcousticStrummer-Windows-VST3.zip
+
+  macos:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configure (Apple Silicon + Intel)
+        run: cmake -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_OSX_ARCHITECTURES="arm64;x86_64" -DCMAKE_OSX_DEPLOYMENT_TARGET=11.0
+
+      - name: Build VST3 and AU
+        run: cmake --build build --config Release --target AcousticStrummer_VST3 AcousticStrummer_AU -j 4
+
+      - name: Sign (ad-hoc) and zip
+        run: |
+          cd build/AcousticStrummer_artefacts/Release
+          codesign --force --deep -s - "VST3/Acoustic Strummer.vst3"
+          codesign --force --deep -s - "AU/Acoustic Strummer.component"
+          mkdir -p pkg
+          cp -R "VST3/Acoustic Strummer.vst3" "AU/Acoustic Strummer.component" pkg/
+          ditto -c -k --keepParent pkg "$GITHUB_WORKSPACE/AcousticStrummer-Mac-VST3-AU.zip"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AcousticStrummer-Mac-VST3-AU
+          path: AcousticStrummer-Mac-VST3-AU.zip
+
+  linux:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install dependencies
+        run: sudo apt-get update && sudo apt-get install -y libasound2-dev libx11-dev libxrandr-dev libxinerama-dev libxcursor-dev libxext-dev libfreetype-dev libfontconfig1-dev libxcomposite-dev
+
+      - name: Configure
+        run: cmake -B build -DCMAKE_BUILD_TYPE=Release
+
+      - name: Build VST3
+        run: cmake --build build --target AcousticStrummer_VST3 -j 4
+
+      - name: Zip
+        run: cd build/AcousticStrummer_artefacts/Release/VST3 && zip -r "$GITHUB_WORKSPACE/AcousticStrummer-Linux-VST3.zip" "Acoustic Strummer.vst3"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AcousticStrummer-Linux-VST3
+          path: AcousticStrummer-Linux-VST3.zip
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [windows, macos, linux]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+
+      - uses: softprops/action-gh-release@v2
+        with:
+          name: Acoustic Strummer ${{ github.ref_name }}
+          files: dist/*.zip
+          body: |
+            פלגין MIDI שהופך אקורד מהמקלדת לפריטת גיטרה אקוסטית.
+            הורידו את הקובץ המתאים למחשב שלכם, הוראות התקנה ב-README.
+
+            - **Windows**: AcousticStrummer-Windows-VST3.zip
+            - **Mac** (Apple Silicon ו-Intel): AcousticStrummer-Mac-VST3-AU.zip
+            - **Linux**: AcousticStrummer-Linux-VST3.zip

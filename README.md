@@ -21,11 +21,27 @@
 | Latch | ממשיך לנגן את האקורד האחרון אחרי שעוזבים את המקלדת (כשהתוכנה מנגנת) |
 | Output Channel | ערוץ MIDI ליציאה |
 
-## בנייה לווינדוס
-כל push ל-GitHub מריץ את `.github/workflows/build.yml`, שבונה את הפלגין על Windows.
-הקובץ המוכן נמצא בלשונית Actions, בריצה האחרונה, תחת Artifacts: `AcousticStrummer-Windows-VST3`.
-מחלצים את התיקייה `Acoustic Strummer.vst3` ומעתיקים אותה ל:
+## הורדה והתקנה
+את הקבצים המוכנים מורידים מדף ה-Releases של המאגר (בצד ימין בעמוד הראשי), בלי צורך בחשבון GitHub.
+
+**Windows:** מחלצים את `AcousticStrummer-Windows-VST3.zip` ומעתיקים את התיקייה `Acoustic Strummer.vst3` ל:
 `C:\Program Files\Common Files\VST3\`
+
+**Mac:** מחלצים את `AcousticStrummer-Mac-VST3-AU.zip`, ואז:
+- את `Acoustic Strummer.vst3` מעתיקים ל-`~/Library/Audio/Plug-Ins/VST3/`
+- את `Acoustic Strummer.component` (ל-Logic) מעתיקים ל-`~/Library/Audio/Plug-Ins/Components/`
+
+הפלגין לא חתום אצל Apple, ולכן macOS עלול לחסום אותו. כדי לשחרר, מריצים בטרמינל:
+```
+xattr -dr com.apple.quarantine ~/Library/Audio/Plug-Ins/VST3/"Acoustic Strummer.vst3" ~/Library/Audio/Plug-Ins/Components/"Acoustic Strummer.component"
+```
+ב-Logic הפלגין מופיע תחת MIDI FX.
+
+**Linux:** מחלצים את `AcousticStrummer-Linux-VST3.zip` ומעתיקים את `Acoustic Strummer.vst3` ל-`~/.vst3/`
+
+## בנייה אוטומטית
+כל push ל-GitHub מריץ את `.github/workflows/build.yml`, שבונה את הפלגין לווינדוס, למק וללינוקס.
+דחיפת תגית בצורה `v0.1.0` יוצרת גרסה חדשה בדף ה-Releases עם שלושת הקבצים.
 
 ## הוספת דפוס משלך
 ב-`Source/Patterns.h`, שורה לכל דפוס, טוקן לכל שש-עשרית:
